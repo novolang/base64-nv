@@ -107,6 +107,7 @@ impl Error for B64Error
     // character offset it was at.  The offset is in the message rather
     // than left for the caller to add, because a base64 document has no
     // other landmark.
+    @tier(app)
     fn message(self) -> Str
         match self
             B64BadCharacter(at, ch)       =>
@@ -147,6 +148,7 @@ fn trailing_pads(s: Str) -> Int
 // full of characters that turn out to be invalid frames just fine and
 // is refused a pass later.  That is what makes `decoded_len` cheap
 // enough to size a buffer with.
+@tier(app)
 fn frame(s: Str) -> Result<Int, B64Error>
     let n = str.len(s)
     let pads = trailing_pads(s)
@@ -174,6 +176,7 @@ fn frame(s: Str) -> Result<Int, B64Error>
 // strip.  An unknown character is therefore reported where it stands,
 // and the length is what is left over once every character was in the
 // alphabet.
+@tier(app)
 fn fault(s: Str, alpha: Int) -> ?B64Error
     let body = str.len(s) - trailing_pads(s)
     var d = base64_core.decoder(alpha)
@@ -246,7 +249,8 @@ pub fn encoded_len(n: Int, pad: B64Padding) -> Int
 //         Ok(n)  => println("${n}")   // 3
 //         Err(e) => println(e.message())
 // ```
-pub fn decoded_len(s: Str) -> Result<Int, B64Error>
+pub @tier(app)
+fn decoded_len(s: Str) -> Result<Int, B64Error>
     match frame(s)
         Err(e)   => Err(e)
         Ok(body) => Ok(base64_core.decoded_len(body, false))
@@ -265,7 +269,8 @@ pub fn decoded_len(s: Str) -> Result<Int, B64Error>
 //     println(base64.encode(bytes.from_str("Man"), B64Standard, B64Padded))
 //     // TWFu
 // ```
-pub fn encode(src: Bytes, alphabet: B64Alphabet, pad: B64Padding) -> Str
+pub @tier(app)
+fn encode(src: Bytes, alphabet: B64Alphabet, pad: B64Padding) -> Str
     let n = bytes.len(src)
     let want = base64_core.encoded_len(n, padded(pad))
     var out = bytes.zeros(want)
@@ -294,8 +299,9 @@ pub fn encode(src: Bytes, alphabet: B64Alphabet, pad: B64Padding) -> Str
 // This is the call for a program that encodes on a schedule.  It
 // allocates the destination once and reuses it, and the arithmetic that
 // sizes it is `encoded_len`.
-pub fn encode_into(src: Bytes, alphabet: B64Alphabet, pad: B64Padding,
-                   var dst: Cursor) -> Result<Int, B64Error>
+pub @tier(app)
+fn encode_into(src: Bytes, alphabet: B64Alphabet, pad: B64Padding,
+               var dst: Cursor) -> Result<Int, B64Error>
     let n = bytes.len(src)
     let want = base64_core.encoded_len(n, padded(pad))
     let have = dst.remaining()
@@ -331,7 +337,8 @@ pub fn encode_into(src: Bytes, alphabet: B64Alphabet, pad: B64Padding,
 //         Ok(b)  => println(bytes.to_hex(b))   // 4d616e
 //         Err(e) => println(e.message())
 // ```
-pub fn decode(s: Str, alphabet: B64Alphabet) -> Result<Bytes, B64Error>
+pub @tier(app)
+fn decode(s: Str, alphabet: B64Alphabet) -> Result<Bytes, B64Error>
     let alpha = alphabet_code(alphabet)
     match fault(s, alpha)
         Some(e) => Err(e)
@@ -360,7 +367,8 @@ pub fn decode(s: Str, alphabet: B64Alphabet) -> Result<Bytes, B64Error>
 // says, and writes nothing in that case.  A document refused for any
 // other reason writes nothing either, because `fault` reads the whole
 // of it before the first byte lands.
-pub fn decode_into(s: Str, alphabet: B64Alphabet, var dst: Cursor) -> Result<Int, B64Error>
+pub @tier(app)
+fn decode_into(s: Str, alphabet: B64Alphabet, var dst: Cursor) -> Result<Int, B64Error>
     let alpha = alphabet_code(alphabet)
     match fault(s, alpha)
         Some(e) => Err(e)

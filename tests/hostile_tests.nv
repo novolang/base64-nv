@@ -1,0 +1,25 @@
+// hostile_tests.nv — long inputs, and padding where it does not belong.
+
+use std.test
+use std.bytes
+use base64
+
+fn decoded_len(r: Result<Bytes, B64Error>) -> Int
+    match r
+        Ok(b)  => bytes.len(b)
+        Err(_) => -1
+
+@test
+fn test_long_and_malformed_inputs_are_settled() [io]
+    test.case("two million sextets decode to one and a half million octets")
+    test.assert_eq(decoded_len(base64.decode("A".repeat(2000000), B64Standard)), 1500000)
+    test.case("a run of padding is refused")
+    test.assert_eq(decoded_len(base64.decode("=".repeat(2000000), B64Standard)), -1)
+    test.case("padding after a whole quantum is refused")
+    test.assert_eq(decoded_len(base64.decode("AAAA".repeat(500000) + "=", B64Standard)), -1)
+    test.case("padding in the middle of the input is refused")
+    test.assert_eq(decoded_len(base64.decode("A=".repeat(500000), B64UrlSafe)), -1)
+    test.case("a long input round trips")
+    let big = bytes.zeros(1500000)
+    let text = base64.encode(big, B64Standard, B64Padded)
+    test.assert_eq(decoded_len(base64.decode(text, B64Standard)), 1500000)

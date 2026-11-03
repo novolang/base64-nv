@@ -1,6 +1,6 @@
 [package]
 name        = "base64-nv"
-version     = "0.1.1"
+version     = "0.1.2"
 description = "RFC 4648 base64 as a @value state machine: both alphabets, padded and unpadded, encode into a buffer the caller already owns, and decode with a refusal that names the character and the offset.  The standard library's base64 is a host C symbol; this one is arithmetic, and it compiles for a microcontroller."
 license     = "Apache-2.0"
 
@@ -28,7 +28,7 @@ category    = "encoding"
 tags        = ["base64", "base64url", "rfc4648", "encoding", "embedded", "no-alloc", "sans-io"]
 repository  = "https://github.com/novolang/base64-nv"
 maintainers = ["novo-lang"]
-novo        = ">= 0.8.9"
+novo        = ">= 0.23.0"
 
 [docs.pages]
 "README.md" = "Six bits at a time, on a device or on a host"
